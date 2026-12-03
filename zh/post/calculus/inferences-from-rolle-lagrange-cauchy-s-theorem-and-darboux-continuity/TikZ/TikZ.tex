@@ -1,0 +1,1337 @@
+\documentclass[multi=separate,varwidth=200cm]{standalone}
+\usepackage{pgfplots}
+\usepackage{caption}
+\usepackage{amsmath}
+\usepackage{upgreek}
+\usetikzlibrary{calc, arrows.meta, angles, quotes}
+\usetikzlibrary{decorations.pathreplacing,calligraphy}
+
+\newif\ifdimcombine
+\tikzset{
+    dim/combine/.is if=dimcombine,
+    dim/scaleFactor/.store in=\dimscaleFactor,
+    dim/arrowLength/.store in=\dimarrowLength,
+    dim/offset/.store in=\dimoffset,
+    dim/scaleFactor=1,
+    dim/arrowLength=0,
+    dim/offset=0,
+    scaleFactor/.style={dim/scaleFactor=#1},
+    arrowLength/.style={dim/arrowLength=#1},
+    offset/.style={dim/offset=#1},
+    combine/.style={dim/combine=#1},
+    combine/.default=true,
+    showDistance/.style={
+        to path={
+            \pgfextra{
+                \pgfinterruptboundingbox
+                \coordinate (P) at (\tikztostart);
+                \coordinate (Q) at (\tikztotarget);
+                \path (P);
+                \pgfgetlastxy{\xP}{\yP}
+                \path (Q);
+                \pgfgetlastxy{\xQ}{\yQ}
+
+                \coordinate (Pp) at ({\xP/\dimscaleFactor},{\yP/\dimscaleFactor});
+                \coordinate (Qp) at ({\xQ/\dimscaleFactor},{\yQ/\dimscaleFactor});
+
+                \pgfmathsetlengthmacro{\dis}{\dimarrowLength}
+                \pgfmathsetlengthmacro{\offset}{\dimoffset}
+
+                \ifdimcombine
+                    \ifdim\dimarrowLength cm>0cm
+                        \pgfkeyserror{showDistance: When combine=true, arrowLength must not be set (keep it 0)}
+                    \fi
+                    \ifdim\dimarrowLength cm<0cm
+                        \pgfkeyserror{showDistance: When combine=true, arrowLength must not be set (keep it 0)}
+                    \fi
+                    \draw[|{latex}-{latex}|] (Pp) -- (Qp);
+                \else
+                    \draw[|{latex}-] (Pp) -- ($(Pp)!\dis!(Qp)$);
+                    \draw[|{latex}-] (Qp) -- ($(Qp)!\dis!(Pp)$);
+                \fi
+
+                \coordinate (M) at ($(Pp)!0.5!(Qp)$);
+                \coordinate (Moff) at ($(M)!\offset!90:(Qp)$);
+                \node[inner sep=0pt] at (Moff) {#1};
+                \endpgfinterruptboundingbox
+            }
+        }
+    }
+}
+
+% Scale mutiplier
+\def\scaleA{0.71}
+
+\begin{document}
+% Rolle 中值定理
+\begin{separate}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{0};\def\xPos{7};
+		\def\yNeg{0};\def\yPos{5};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({-\axisGap},{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{-(#1-3)^2/4+4}
+		}
+		\pgfmathdeclarefunction{Df}{1}{
+			\pgfmathparse{-(#1-3)/2}
+		}
+
+		\def\xA{1};\def\yA{f(\xA)};
+		\coordinate (A) at ({\xA},{\yA});
+
+		\def\xB{5};\def\yB{f(\xB)};
+		\coordinate (B) at ({\xB},{\yB});
+
+		\def\xC{3};\def\yC{f(\xC)};
+		\coordinate (C) at ({\xC},{\yC});
+
+		% functions
+		\draw[domain=0.6:6] plot (\x,{f(\x)});
+
+		% lines
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xA},0) -- (A);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xC},0) -- (C);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xB},0) -- (B);
+		\draw[dash pattern=on 3pt off 2.5pt] (0,{\yA}) -- ({\xB},{\yA});
+		\draw[shift={(C)},rotate={atan(Df(\xC))}] (-1.5,0) -- (1.5,0);
+
+		% nodes
+		\node at ({\xA},{-\axisGap}) {$\strut a$};
+		\node at ({\xC},{-\axisGap}) {$\strut c$};
+		\node at ({\xB},{-\axisGap}) {$\strut b$};
+
+		\node at ({\xA-0.25},{\yA+0.32}) {$\strut A$};
+		\node at ({\xC},{\yC+0.32}) {$\strut C$};
+		\node at ({\xB+0.25},{\yB+0.32}) {$\strut B$};
+	\end{tikzpicture}
+\end{separate}
+
+% Lagrange 中值定理
+\begin{separate}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{0};\def\xPos{7};
+		\def\yNeg{0};\def\yPos{5};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({-\axisGap},{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{-(#1-4)^2/4+4}
+		}
+		\pgfmathdeclarefunction{Df}{1}{
+			\pgfmathparse{-(#1-4)/2}
+		}
+		\pgfmathdeclarefunction{k}{1}{
+			\pgfmathparse{2/(#1-4)}
+		}
+
+		\def\xA{1};\def\yA{f(\xA)};
+		\coordinate (A) at ({\xA},{\yA});
+
+		\def\xB{5};\def\yB{f(\xB)};
+		\coordinate (B) at ({\xB},{\yB});
+
+		\def\xC{3};\def\yC{f(\xC)};
+		\coordinate (C) at ({\xC},{\yC});
+
+		\pgfmathdeclarefunction{h}{1}{
+			\pgfmathparse{f(#1)-\yA-(\yB-\yA)/(\xB-\xA)*(#1-\xA)}
+		}
+
+		\coordinate (P) at ($(A)!(C)!(B)$);
+
+		\def\yH{\yC-h(\xC)};
+		\coordinate (H) at ({\xC},{\yH});
+
+		% functions
+		\draw[domain=0.6:6] plot (\x,{f(\x)});
+
+		% lines
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xA},0) -- (A);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xC},0) -- (C);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xB},0) -- (B);
+		\draw[] (A) -- (B);
+		\draw[shift={(C)},rotate={atan(Df(\xC))}] (-1.3,0) -- (1.5,0);
+		\draw[shift={(C)},rotate={atan(k(\xC))}] (0,0) -- ({h(\xC)*(\xB-\xA)/sqrt((\xB-\xA)^2+(\yB-\yA)^2)},0);
+		\path pic [draw,angle radius=4pt] {right angle=C--P--B};
+
+		\draw[dash pattern=on 3pt off 2.5pt] (0,{\yH}) -- (H);
+		\draw[dash pattern=on 3pt off 2.5pt] (0,{\yC}) -- (C);
+
+		\draw[decorate,decoration={calligraphic brace,amplitude=4pt},thick] (0.05,{\yC}) -- (0.05,{\yH}) node [midway,right=3pt] {$\lvert h_{\max}\rvert$};
+
+		\draw[showDistance={$y$}, scaleFactor=\scaleA, arrowLength=1cm, offset=0cm, combine=false] ({\xC-1},0) to ({\xC-1},{\yH});
+
+		% nodes
+		\node at ({\xA},{-\axisGap}) {$\strut a$};
+		\node at ({\xC},{-\axisGap}) {$\strut c$};
+		\node at ({\xB},{-\axisGap}) {$\strut b$};
+
+		\node at ({\xA-0.25},{\yA+0.32}) {$\strut A$};
+		\node at ({\xC},{\yC+0.32}) {$\strut C$};
+		\node at ({\xB+0.25},{\yC+0.32}) {$\strut B$};
+		\draw[shift={(C)},rotate={atan(k(\xC))},draw=none] (0,0) -- ({(h(\xC)+0.5)*(\xB-\xA)/sqrt((\xB-\xA)^2+(\yB-\yA)^2)},0) node {$\strut P$};
+	\end{tikzpicture}
+\end{separate}
+
+% 常函数
+\begin{separate}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{0};\def\xPos{7};
+		\def\yNeg{0};\def\yPos{3.8};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({-\axisGap},{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{2.5}
+		}
+
+		\def\xA{1.5};\def\yA{f(\xA)};
+		\coordinate (A) at ({\xA},{\yA});
+
+		\def\xB{5.2};\def\yB{f(\xB)};
+		\coordinate (B) at ({\xB},{\yB});
+
+		% functions
+		\draw[domain={\xA}:{\xB}] plot (\x,{f(\x)});
+
+		% lines
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xA},0) -- (A);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xB},0) -- (B);
+
+		% nodes
+		\node at ({\xA},{-\axisGap}) {$\strut a$};
+		\node at ({\xB},{-\axisGap}) {$\strut b$};
+	\end{tikzpicture}
+\end{separate}
+
+% 函数平移
+\begin{separate}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{0};\def\xPos{7};
+		\def\yNeg{0};\def\yPos{5};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({-\axisGap},{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{(#1-3)^3/5-#1/2+3}
+		}
+		\pgfmathdeclarefunction{g}{1}{
+			\pgfmathparse{(#1-3)^3/5-#1/2+4}
+		}
+
+		\def\xA{1.5};\def\yA{f(\xA)};
+		\coordinate (A) at ({\xA},{\yA});
+
+		\def\xB{5.5};\def\yB{f(\xB)};
+		\coordinate (B) at ({\xB},{\yB});
+
+		\def\xC{1.5};\def\yC{g(\xC)};
+		\coordinate (C) at ({\xC},{\yC});
+
+		\def\xD{5.5};\def\yD{g(\xD)};
+		\coordinate (D) at ({\xD},{\yD});
+
+		\def\xE{3+sqrt(5/6)};\def\yE{f(\xE)};
+		\coordinate (E) at ({\xE},{\yE});
+
+		% functions
+		\draw[domain={\xA}:{\xB}] plot (\x,{f(\x)});
+		\draw[domain={\xA}:{\xB}] plot (\x,{g(\x)});
+
+		% lines
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xA},0) -- (C);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xB},0) -- (D);
+
+		\foreach \i in {-1,0,1,2}
+		\draw[-latex] ({\xE-\i*0.5},{f(\xE-\i*0.5)+0.1}) -- ({\xE-\i*0.5},{f(\xE-\i*0.5)+0.9});
+
+		\draw[showDistance={$c$}, scaleFactor=\scaleA, arrowLength=-0.8cm, offset=0cm, combine=false] ({\xA-0.37},{\yA}) to ({\xC-0.37},{\yC});
+
+		% nodes
+		\node at ({\xA},{-\axisGap}) {$\strut a$};
+		\node at ({\xB},{-\axisGap}) {$\strut b$};
+
+		\node at ({\xB+0.35},{f(\xB)+0.2}) {$\strut f$};
+		\node at ({\xD+0.35},{g(\xD)+0.2}) {$\strut g$};
+	\end{tikzpicture}
+\end{separate}
+
+% 增减性检验
+\begin{separate}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{0};\def\xPos{7};
+		\def\yNeg{0};\def\yPos{5};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({-\axisGap},{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{#1^2/9+0.8}
+		}
+		\pgfmathdeclarefunction{Df}{1}{
+			\pgfmathparse{#1/5}
+		}
+
+		\def\xA{1.5};\def\yA{f(\xA)};
+		\coordinate (A) at ({\xA},{\yA});
+
+		\def\xB{5.5};\def\yB{f(\xB)};
+		\coordinate (B) at ({\xB},{\yB});
+
+		\def\xC{3.5};\def\yC{f(\xC)};
+		\coordinate (C) at ({\xC},{\yC});
+
+		% functions
+		\draw[domain={\xA-0.7}:{\xB+0.4}] plot (\x,{f(\x)});
+
+		% lines
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xA},0) -- (A);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xB},0) -- (B);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xC},0) -- (C);
+		\draw[shift={(C)},rotate={atan(Df(\xC))}] (-2.1,0) -- (1.8,0);
+
+		\draw[-latex,domain={\xC-0.7}:{\xC+0.4}] plot (\x,{f(\x+0.5)+0.5});
+
+		% nodes
+		\node at ({\xA},{-\axisGap}) {$\strut x_1$};
+		\node at ({\xB},{-\axisGap}) {$\strut x_2$};
+		\node at ({\xC},{-\axisGap}) {$\strut c$};
+
+		% labels
+		\node at ({(\xNeg+\xPos)/2},-1.1) {\strut(a)};
+	\end{tikzpicture}
+	\hspace{0.5cm}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{0};\def\xPos{7};
+		\def\yNeg{0};\def\yPos{5};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({-\axisGap},{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{(#1-7)^2/9+0.8}
+		}
+		\pgfmathdeclarefunction{Df}{1}{
+			\pgfmathparse{(#1-7)/5}
+		}
+
+		\def\xA{1.5};\def\yA{f(\xA)};
+		\coordinate (A) at ({\xA},{\yA});
+
+		\def\xB{5.5};\def\yB{f(\xB)};
+		\coordinate (B) at ({\xB},{\yB});
+
+		\def\xC{3.5};\def\yC{f(\xC)};
+		\coordinate (C) at ({\xC},{\yC});
+
+		% functions
+		\draw[domain={\xA-0.4}:{\xB+0.7}] plot (\x,{f(\x)});
+
+		% lines
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xA},0) -- (A);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xB},0) -- (B);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xC},0) -- (C);
+		\draw[shift={(C)},rotate={atan(Df(\xC))}] (-1.8,0) -- (2.1,0);
+
+		\draw[-latex,domain={\xC-0.4}:{\xC+0.7}] plot (\x,{f(\x-0.5)+0.5});
+
+		% nodes
+		\node at ({\xA},{-\axisGap}) {$\strut x_1$};
+		\node at ({\xB},{-\axisGap}) {$\strut x_2$};
+		\node at ({\xC},{-\axisGap}) {$\strut c$};
+
+		% labels
+		\node at ({(\xNeg+\xPos)/2},-1.1) {\strut(b)};
+	\end{tikzpicture}
+\end{separate}
+
+% 零点存在性
+\begin{separate}
+	% (a)
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{-3.5};\def\xPos{3.5};
+		\def\yNeg{0};\def\yPos{5};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at (0,{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{exp(#1)}
+		}
+
+		% functions
+		\draw[domain=-2.8:1.5] plot (\x,{f(\x)});
+
+		% lines
+
+		% nodes
+		\node at (1.5+0.9,{f(1.35)}) {$\strut y = \mathrm{e}^x$};
+		\node at ({-\axisGap},1.1) {$\strut 1$};
+
+		% labels
+		\node at ({(\xNeg+\xPos)/2},-1.1) {\strut(a)};
+	\end{tikzpicture}
+	\hspace{0.5cm}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{0};\def\xPos{7};
+		\def\yNeg{-3};\def\yPos{2};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({-\axisGap},0) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{ln(#1)}
+		}
+
+		% functions
+		\draw[domain=0.08:6,samples=200] plot (\x,{f(\x)});
+
+		% lines
+
+		% nodes
+		\node at (5.15,{exp(1.35)+\yNeg}) {$\strut y = \ln x$};
+		\node at (1.1,{-\axisGap}) {$\strut 1$};
+
+		% labels
+		\node at ({(\xNeg+\xPos)/2},{\yNeg-1.1}) {\strut(b)};
+	\end{tikzpicture}
+\end{separate}
+
+% 多个零点
+\begin{separate}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{-2.5};\def\xPos{4.5};
+		\def\yNeg{-1.5};\def\yPos{3.3};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({-\axisGap},{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{(0.3*(#1)^4-0.8*(#1)^3-1.6*(#1)^2+1.6*(#1))/2.7}
+		}
+
+		\def\cpA{-1.18831};
+		\def\cpB{0.402815};
+		\def\cpC{2.7855};
+
+		\def\heightA{f(\cpA)}
+		\def\heightB{f(\cpB)}
+		\def\heightC{f(\cpC)}
+
+		% functions
+		\draw[domain=-1.9348:3.7642,samples=80] plot (\x,{f(\x)-\heightC});
+
+		% lines
+
+		% nodes
+		\node at ({\cpC},{-\axisGap}) {$\strut x_1$};
+
+		% labels
+		\node at ({(\xNeg+\xPos)/2},{\yNeg-0.4}) {\strut(a)};
+	\end{tikzpicture}
+	\hspace{0.5cm}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{-2.5};\def\xPos{4.5};
+		\def\yNeg{-1.5};\def\yPos{3.3};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({-\axisGap},{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{(0.3*(#1)^4-0.8*(#1)^3-1.6*(#1)^2+1.6*(#1))/2.7}
+		}
+
+		\def\cpA{-1.18831};
+		\def\cpB{0.402815};
+		\def\cpC{2.7855};
+
+		\def\heightA{f(\cpA)}
+		\def\heightB{f(\cpB)}
+		\def\heightC{f(\cpC)}
+
+		% functions
+		\draw[domain=-2.1851:3.9083,samples=80] plot (\x,{f(\x)+1.5});
+
+		% lines
+
+		% nodes
+		\node at (1.8465-0.2,{-\axisGap}) {$\strut x_1$};
+		\node at (3.3431+0.37,{-\axisGap}) {$\strut x_2$};
+
+		% labels
+		\node at ({(\xNeg+\xPos)/2},{\yNeg-0.4}) {\strut(b)};
+	\end{tikzpicture}
+
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{-2.5};\def\xPos{4.5};
+		\def\yNeg{-2.5};\def\yPos{2.3};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({-\axisGap},{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{(0.3*(#1)^4-0.8*(#1)^3-1.6*(#1)^2+1.6*(#1))/2.7}
+		}
+
+		\def\cpA{-1.18831};
+		\def\cpB{0.402815};
+		\def\cpC{2.7855};
+
+		\def\heightA{f(\cpA)}
+		\def\heightB{f(\cpB)}
+		\def\heightC{f(\cpC)}
+
+		% functions
+		\draw[domain=-2.1258:3.8712,samples=80] plot (\x,{f(\x)-\heightA});
+
+		% lines
+
+		% nodes
+		\node at ({\cpA},{-\axisGap}) {$\strut x_1$};
+		\node at (1.6424-0.3,{-\axisGap}) {$\strut x_2$};
+		\node at (3.5791-0.44,{-\axisGap}) {$\strut x_3$};
+
+		% labels
+		\node at ({(\xNeg+\xPos)/2},{\yNeg-0.4}) {\strut(c)};
+	\end{tikzpicture}
+	\hspace{0.5cm}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{-2.5};\def\xPos{4.5};
+		\def\yNeg{-2.5};\def\yPos{2.3};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({-\axisGap},{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{(0.3*(#1)^4-0.8*(#1)^3-1.6*(#1)^2+1.6*(#1))/2.7}
+		}
+
+		\def\cpA{-1.18831};
+		\def\cpB{0.402815};
+		\def\cpC{2.7855};
+
+		\def\heightA{f(\cpA)}
+		\def\heightB{f(\cpB)}
+		\def\heightC{f(\cpC)}
+
+		% functions
+		\draw[domain=-2.2193:3.9304,samples=80] plot (\x,{f(\x)+0.3});
+
+		% lines
+
+		% nodes
+		\node at (-1.7166-0.26,{-\axisGap}) {$\strut x_1$};
+		\node at (-0.3888-0.3,\axisGap) {$\strut x_2$};
+		\node at (0.93,{-\axisGap}) {$\strut x_3$};
+		\node at (3.5791-0.39,{-\axisGap}) {$\strut x_4$};
+
+		% labels
+		\node at ({(\xNeg+\xPos)/2},{\yNeg-0.4}) {\strut(d)};
+	\end{tikzpicture}
+\end{separate}
+
+% 极值定理
+\begin{separate}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{0};\def\xPos{7};
+		\def\yNeg{0};\def\yPos{5};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({-\axisGap},{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{-5/(#1+0.5)+4.3}
+		}
+
+		\def\xA{1.5};\def\yA{f(\xA)};
+		\coordinate (A) at ({\xA},{\yA});
+
+		\def\xB{5.4};\def\yB{f(\xB)};
+		\coordinate (B) at ({\xB},{\yB});
+
+		% functions
+		\draw[domain={\xA}:{\xB}] plot (\x,{f(\x)});
+
+		% lines
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xA},0) -- (A);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xB},0) -- (B);
+
+		% dots
+		\node at ({\xA},{\yA})[circle,fill,inner sep=1pt]{};
+		\node at ({\xB},{\yB})[circle,fill,inner sep=1pt]{};
+
+		% nodes
+		\node at ({\xA},{-\axisGap}) {$\strut a = d$};
+		\node at ({\xB},{-\axisGap}) {$\strut b = c$};
+
+		% labels
+		\node at ({(\xNeg+\xPos)/2},-1.1) {\strut(a)};
+	\end{tikzpicture}
+	\hspace{0.5cm}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{0};\def\xPos{7};
+		\def\yNeg{0};\def\yPos{5};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({-\axisGap},{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{2*sin(deg(9*(-#1+0.7)/8))/3+2.6}
+		}
+
+		\def\xA{1.25};\def\yA{f(\xA)};
+		\coordinate (A) at ({\xA},{\yA});
+
+		\def\xB{5.75};\def\yB{f(\xB)};
+		\coordinate (B) at ({\xB},{\yB});
+
+		\def\xC{0.7-8*(pi/2-pi)/9};\def\yC{f(\xC)};
+		\coordinate (C) at ({\xC},{\yC});
+
+		\def\xD{0.7-8*(pi/2-2*pi)/9};\def\yD{f(\xD)};
+		\coordinate (D) at ({\xD},{\yD});
+
+		% functions
+		\draw[domain={\xA}:{\xB}] plot (\x,{f(\x)});
+
+		% lines
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xA},0) -- (A);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xB},0) -- (B);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xC},0) -- (C);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xD},0) -- (D);
+
+		% dots
+		\node at ({\xA},{\yA})[circle,fill,inner sep=1pt]{};
+		\node at ({\xB},{\yB})[circle,fill,inner sep=1pt]{};
+
+		% nodes
+		\node at ({\xA},{-\axisGap}) {$\strut a$};
+		\node at ({\xB},{-\axisGap}) {$\strut b$};
+		\node at ({\xC},{-\axisGap}) {$\strut d$};
+		\node at ({\xD},{-\axisGap}) {$\strut c$};
+
+		% labels
+		\node at ({(\xNeg+\xPos)/2},-1.1) {\strut(b)};
+	\end{tikzpicture}
+\end{separate}
+
+% 中间值定理
+\begin{separate}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{0};\def\xPos{7};
+		\def\yNeg{0};\def\yPos{4.7};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({-\axisGap},{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{7*(0.8*#1-0.3)^(sin(deg(0.8*#1-0.3))+cos(deg(2*(0.8*#1-0.3)))) *exp(-0.8*#1+0.3)+1.1}
+		}
+
+		\def\xA{1};\def\yA{f(\xA)};
+		\coordinate (A) at ({\xA},{\yA});
+
+		\def\xB{5.9};\def\yB{f(\xB)};
+		\coordinate (B) at ({\xB},{\yB});
+
+		\def\xC{4.4};\def\yC{f(\xC)}
+		\coordinate (C) at ({\xC},{\yC});
+
+		% functions
+		\draw[domain={\xA}:{\xB},samples=80] plot (\x,{f(\x)});
+
+		% lines
+		\draw[] ({\xA},0) -- ({\xA},4pt);
+		\draw[] ({\xB},0) -- ({\xB},4pt);
+		\draw[dash pattern=on 3pt off 2.5pt] (0,{f(\xA)}) -- ({\xA},{f(\xA)});
+		\draw[dash pattern=on 3pt off 2.5pt] (0,{f(\xB)}) -- ({\xB},{f(\xB)});
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xC},0) -- (C);
+		\draw[] (0,{f(\xC)}) -- (6.5,{f(\xC)});
+
+		% dots
+
+		% nodes
+		\node at ({\xA},{-\axisGap}) {$\strut a$};
+		\node at ({\xB},{-\axisGap}) {$\strut b$};
+		\node at ({\xC},{-\axisGap}) {$\strut c$};
+		\node at ({-1.55*\axisGap},{\yA}) {$\strut f(a)$};
+		\node at ({-1.55*\axisGap},{\yB}) {$\strut f(b)$};
+		\node at ({-\axisGap},{\yC}) {$\strut N$};
+		\node at (5.8,{\yC+0.35}) {$\strut y = N$};
+
+		\node at ({\xA-0.1},{\yA-0.45}) {$\strut A$};
+		\node at ({\xB+0.4},{\yB-0.1}) {$\strut B$};
+
+		% labels
+	\end{tikzpicture}
+\end{separate}
+
+% Cauchy 中值定理
+\begin{separate}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{0};\def\xPos{7};
+		\def\yNeg{0};\def\yPos{6};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({0.4*\axisGap},{-\axisGap}) {$\strut O = A$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{xP}{1}{
+			\pgfmathparse{1.9*(#1-sin(#1 r))}
+		}
+		\pgfmathdeclarefunction{yP}{1}{
+			\pgfmathparse{1.9*(1-cos(#1 r))}
+		}
+		\pgfmathdeclarefunction{Df}{1}{
+			\pgfmathparse{sin(#1 r)/(1-cos(#1 r))}
+		}
+
+		\def\xB{xP(pi)};\def\yB{yP(pi)};
+		\coordinate (B) at ({\xB},{\yB});
+
+		\def\tc{pi*(acos(2/sqrt(4+pi^2))+asin(pi/sqrt(4+pi^2)))/180};
+		
+		\def\xC{xP(\tc)};\def\yC{yP(\tc)};
+		\coordinate (C) at ({\xC},{\yC});
+
+		\def\yP{2*\xC/pi};
+		\coordinate (P) at ({\xC},{\yP});
+
+		\def\xH{1.9*pi}
+		\coordinate (HC) at ({\xH},{\yC});
+		\coordinate (HP) at ({\xH},{\yP});
+
+		% functions
+		\draw[] plot [variable=\t, domain=0:pi, samples=50] ({xP(\t)}, {yP(\t)});
+
+		% lines
+		\draw[] (0,0) -- (B);
+		\draw[shift={(C)},rotate={atan(Df(\tc))}] (-1.8,0) -- (2,0);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xC},0) -- (C);
+		\draw[dash pattern=on 3pt off 2.5pt] (0,{\yC}) -- (HC);
+		\draw[dash pattern=on 3pt off 2.5pt] (P) -- (HP);
+
+		\draw[showDistance={$\lvert h_{\max}\rvert$}, scaleFactor=\scaleA, arrowLength=-0.7cm, offset=0cm, combine=false] ({\xH},{\yC}) to ({\xH},{\yP});
+		\draw[showDistance={$y(c)$}, scaleFactor=\scaleA, offset=-0.7cm, combine=true] (3.5,0) to (3.5,{\yP});
+
+		% dots
+		\node at (C) [circle,fill,inner sep=1pt] {};
+
+		% nodes
+		\node at ({\xC},{-\axisGap}) {$\strut g(c)$};
+		\node at ({-1.55*\axisGap},{\yC}) {$\strut f(c)$};
+
+		\node at ({\xC-0.42},{\yC+0.37}) {$\strut t = c$};
+		\node at ({\xB+0.37},{\yB}) {$\strut B$};
+
+		% labels
+		\node at ({(\xNeg+\xPos)/2},-1.1) {\strut(a)};
+	\end{tikzpicture}
+	\hspace{0.6cm}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{0};\def\xPos{4};
+		\def\yNeg{0};\def\yPos{6};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({-\axisGap},{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut t$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut x$};
+
+		% definitions
+		\pgfmathdeclarefunction{xP}{1}{
+			\pgfmathparse{1.9*(#1-sin(#1 r))}
+		}
+
+		\def\xE{pi*(acos(2/sqrt(4+pi^2))+asin(pi/sqrt(4+pi^2)))/180};\def\yE{xP(\xE)}
+		\coordinate (E) at ({\xE},{\yE});
+
+		% functions
+		\draw[domain=0:pi] plot (\x,{xP(\x)});
+
+		% lines
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xE},0) -- (E);
+		\draw[dash pattern=on 3pt off 2.5pt] (0,{\yE}) -- (E);
+
+		% dots
+
+		% nodes
+		\node at ({-1.55*\axisGap},{\yE}) {$\strut g(c)$};
+
+		\node at ({\xE},{-\axisGap}) {$\strut c$};
+
+		% labels
+		\node at ({(\xNeg+\xPos)/2},-1.1) {\strut(b)};
+	\end{tikzpicture}
+	\hspace{0.6cm}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{0};\def\xPos{4};
+		\def\yNeg{0};\def\yPos{6};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({-\axisGap},{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut t$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{yP}{1}{
+			\pgfmathparse{1.9*(1-cos(#1 r))}
+		}
+
+		\def\xE{pi*(acos(2/sqrt(4+pi^2))+asin(pi/sqrt(4+pi^2)))/180};\def\yE{yP(\xE)}
+		\coordinate (E) at ({\xE},{\yE});
+
+		% functions
+		\draw[domain=0:pi] plot (\x,{yP(\x)});
+
+		% lines
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xE},0) -- (E);
+		\draw[dash pattern=on 3pt off 2.5pt] (0,{\yE}) -- (E);
+		
+		% dots
+
+		% nodes
+		\node at ({-1.55*\axisGap},{\yE}) {$\strut f(c)$};
+
+		\node at ({\xE},{-\axisGap}) {$\strut c$};
+
+		% labels
+		\node at ({(\xNeg+\xPos)/2},-1.1) {\strut(c)};
+	\end{tikzpicture}
+\end{separate}
+
+% 曲线不连续
+\begin{separate}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{-3.5};\def\xPos{3.5};
+		\def\yNeg{0};\def\yPos{5};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at (0,{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\def\M{3};
+
+		\pgfmathdeclarefunction{xP}{1}{
+			\pgfmathparse{\M*(#1^2-2*#1)}
+		}
+		\pgfmathdeclarefunction{yP}{1}{
+			\pgfmathparse{\M*sqrt(#1)}
+		}
+
+		\def\tA{1};\def\tB{1+sqrt(2)};
+		\def\xA{xP(\tA)};\def\yA{xP(\tB)}
+		\coordinate (A) at ({\xA},{\yA});
+
+		\def\xB{2};\def\yB{0}
+		\coordinate (B) at ({\xB},{\yB});
+		\def\delta{0.007}
+		
+		% functions
+		\draw[] plot [variable=\t, domain={\tA}:{\tB}, samples=50] ({xP(\t)}, {yP(\t)});
+
+		% lines
+		\draw[-latex,] plot [variable=\t, domain={2.22-0.01}:{2.22}, samples=1] ({xP(\t)}, {yP(\t)});
+		\draw[dash pattern=on 3pt off 2.5pt] (B) -- (A);
+
+		% dots
+		\node at (A) [circle,fill,inner sep=1pt] {};
+		\node at (B) [circle,fill,inner sep=1pt] {};
+		\node at ({xP(\tB+\delta)},{yP(\tB+\delta)}) [circle,draw=black,inner sep=1pt] {};
+
+		% nodes
+		\node at ({\xB},{-\axisGap}) {$\strut B$};
+		\node at ({\xA-0.3},{\yA-0.41}) {$\strut A$};
+
+		% labels
+	\end{tikzpicture}
+\end{separate}
+
+% f'/g' 无法给出斜率 (a)(b)
+\begin{separate}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};                % DON'T delete
+		\def\xNeg{-4.5};\def\xPos{4.5};    % DON'T delete
+		\def\yNeg{0};\def\yPos{5};         % DON'T delete
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});    % DON'T delete
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});               % DON'T delete
+		\node at (0,{-\axisGap}) {$\strut O$};                     % DON'T delete
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};          % DON'T delete
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};           % DON'T delete
+
+		% definitions
+		\def\M{3.6};
+
+		\pgfmathdeclarefunction{g}{1}{
+			\pgfmathparse{\M*(#1)^3}
+		}
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{\M*(#1)^2}
+		}
+
+		\def\tA{-1};\def\tB{1};
+
+		\def\xA{g(\tA)};\def\yA{f(\tA)}
+		\coordinate (A) at ({\xA},{\yA});
+
+		\def\xB{g(\tB)};\def\yB{f(\tB)}
+		\coordinate (B) at ({\xB},{\yB});
+		
+		% functions
+		\draw[] plot [variable=\t, domain={\tA}:{\tB}, samples=50] ({g(\t)}, {f(\t)});
+
+		% lines
+		\draw[dash pattern=on 3pt off 2.5pt] (A) -- (B);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xA},0) -- (A);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xB},0) -- (B);
+
+		% dots
+
+		% nodes
+		\node at ({\xA},{\yA+0.34}) {$\strut A$};
+		\node at ({\xB},{\yB+0.34}) {$\strut B$};
+		\node at ({\xA},{-\axisGap}) {$\strut g(a)$};
+		\node at ({\xB},{-\axisGap}) {$\strut g(b)$};
+		\node at (1,{\axisGap}) {$\strut t = 0$};
+
+		% labels
+		\node at ({(\xNeg+\xPos)/2},-1.1) {\strut(a)};
+	\end{tikzpicture}
+	\hspace{0.5cm}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};           % DON'T delete
+		\def\xNeg{0};\def\xPos{6.5};    % DON'T delete
+		\def\yNeg{0};\def\yPos{5};    % DON'T delete
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});    % DON'T delete
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});               % DON'T delete
+		\node at ({0.4*\axisGap},{-\axisGap}) {$\strut O = B$};    % DON'T delete
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};          % DON'T delete
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};           % DON'T delete
+
+		% definitions
+		\def\M{4.13};
+
+		\pgfmathdeclarefunction{g}{1}{
+			\pgfmathparse{\M*(cos(5*#1 r))}
+		}
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{\M*(sin(2*#1 r))}
+		}
+
+		\def\tA{3*pi/10};\def\tB{pi/2};\def\tC{2*pi/5};
+
+		\def\xA{g(\tA)};\def\yA{f(\tA)}
+		\coordinate (A) at ({\xA},{\yA});
+
+		\def\xB{g(\tB)};\def\yB{f(\tB)}
+		\coordinate (B) at ({\xB},{\yB});
+
+		\def\xC{g(\tC)};\def\yC{f(\tC)}
+		\coordinate (C) at ({\xC},{\yC});
+		
+		% functions
+		\draw[] plot [variable=\t, domain={\tA}:{\tB}, samples=50] ({g(\t)}, {f(\t)});
+
+		% lines
+		\draw[shift={(C)},rotate=90] (-1.2,0) -- (1.2,0);
+
+		% dots
+		\node at (C) [circle,fill,inner sep=1pt] {};
+
+		% nodes
+		\node at ({-\axisGap},{\yA}) {$\strut A$};
+		\node at ({\xC+1.2},{\yC}) {$t = 2\uppi/5$};
+
+		% labels
+		\node at ({(\xNeg+\xPos)/2},-1.1) {\strut(b)};
+	\end{tikzpicture}
+\end{separate}
+
+% Darboux 介值定理
+\begin{separate}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{0};\def\xPos{7};
+		\def\yNeg{0};\def\yPos{5};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({-\axisGap},{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{1.5*(#1-3.4)^2/4+1}
+		}
+		\pgfmathdeclarefunction{Df}{1}{
+			\pgfmathparse{1.5*(#1-3.4)/2}
+		}
+
+		\def\xA{1.4};\def\yA{f(\xA)};
+		\coordinate (A) at ({\xA},{\yA});
+
+		\def\xB{5.6};\def\yB{f(\xB)};
+		\coordinate (B) at ({\xB},{\yB});
+
+		\def\xC{2.9};\def\yC{f(\xC)};
+		\coordinate (C) at ({\xC},{\yC});
+
+		\def\delta{0.1875};
+
+		% functions
+		\draw[domain={\xA}:{\xB}] plot (\x,{f(\x)});
+
+		% lines
+		\draw[shift={(C)},rotate={atan(Df(\xC))}] (-1,0) -- (1,0);
+		\draw[shift={(A)},rotate={atan(Df(\xA))}] (-1,0) -- (1,0);
+		\draw[shift={(B)},rotate={atan(Df(\xB))}] (-1,0) -- (1,0);
+
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xA},0) -- (A);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xB},0) -- (B);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xC},0) -- (C);
+		
+		% nodes
+		\node at ({\xA},{-\axisGap}) {$\strut a$};
+		\node at ({\xB},{-\axisGap}) {$\strut b$};
+		\node at ({\xC},{-\axisGap}) {$\strut c$};
+
+		\node at ({\xA-0.38},{\yA-0.27}) {$\strut A$};
+		\node at ({\xB+0.34},{\yB-0.12}) {$\strut B$};
+
+		% dots
+
+		% labels
+		\node at ({(\xNeg+\xPos)/2},-1.1) {\strut(a)};
+	\end{tikzpicture}
+	\hspace{0.5cm}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{0};\def\xPos{7};
+		\def\yNeg{0};\def\yPos{5};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({-\axisGap},{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{1.5*(#1-3.4)^2/4+1}
+		}
+		\pgfmathdeclarefunction{Df}{1}{
+			\pgfmathparse{1.5*(#1-3.4)/2}
+		}
+
+		\def\xA{1.4};\def\yA{f(\xA)};
+		\coordinate (A) at ({\xA},{\yA});
+
+		\def\xB{5.6};\def\yB{f(\xB)};
+		\coordinate (B) at ({\xB},{\yB});
+
+		\def\xC{2.9};\def\yC{f(\xC)};
+		\coordinate (C) at ({\xC},{\yC});
+
+		\def\delta{0.1875};
+
+		% functions
+		\draw[domain={\xA}:{\xB}] plot (\x,{f(\x)});
+
+		% lines
+		\draw[dash pattern=on 3pt off 2.5pt,shift={(A)},rotate={atan(Df(\xC))}] (0,0) -- (5.5,0);
+		\draw[dash pattern=on 3pt off 2.5pt,shift={(B)},rotate={atan(Df(\xC))}] (-5,0) -- (0,0);
+		% \draw[shift={(C)},rotate={atan(Df(\xC))}] (-1,0) -- (1,0);
+
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xA},0) -- (A);
+		\draw[dash pattern=on 3pt off 2.5pt] ({\xB},0) -- (B);
+		% \draw[dash pattern=on 3pt off 2.5pt] ({\xC},0) -- (C);
+		
+		% nodes
+		\node at ({\xA},{-\axisGap}) {$\strut a$};
+		\node at ({\xB},{-\axisGap}) {$\strut b$};
+		% \node at ({\xC},{-\axisGap}) {$\strut c$};
+
+		\node at ({\xA-0.28},{\yA+0.31}) {$\strut A$};
+		\node at ({\xB+0.26},{\yB+0.31}) {$\strut B$};
+		% \node at ({\xC-0.34},{\yC-0.34}) {$\strut C$};
+		\node at (4.45,{\yC-0.22}) {$\strut M$};
+
+		\node at (2.4,{\yA+0.31}) {$\strut P_1$};
+		\draw[-latex, shorten >= 0.1cm] (2.03,{\yA+0.31-0.15}) -- ({\xA+\delta},{f(\xA+\delta)});
+
+		\node at (4.8,{f(\xB-\delta)}) {$\strut P_2$};
+
+		\node at (6.5,1) {$\strut L_1$};
+		\node at ({\xA},{\yPos-0.2}) {$\strut L_2$};
+
+		% dots
+		\node at ({\xA+\delta},{f(\xA+\delta)}) [circle,fill,inner sep=1pt] {};
+		\node at ({\xB-\delta},{f(\xB-\delta)}) [circle,fill,inner sep=1pt] {};
+
+		% labels
+		\node at ({(\xNeg+\xPos)/2},-1.1) {\strut(b)};
+	\end{tikzpicture}
+	\hspace{0.3cm}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{0};\def\xPos{7};
+		\def\yNeg{0};\def\yPos{5};
+
+		% definitions
+		\def\r{10}
+
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{(1.5/4*((#1-1.4)/\r-2)^2-1.5)*\r+2.5+1+0.1}
+		}
+		\pgfmathdeclarefunction{Df}{1}{
+			\pgfmathparse{1.5/2*((#1-1.4)/\r-2)}
+		}
+
+		\def\xA{1.4};\def\yA{f(\xA)};
+		\coordinate (A) at ({\xA},{\yA});
+
+		\def\xC{(2.9-\xA)*\r+\xA};\def\yC{f(\xC)};
+		\coordinate (C) at ({\xC},{\yC});
+
+		\def\xD{3.2};\def\yD{f(\xD)}
+		\coordinate (D) at ({\xD},{\yD});
+
+		\coordinate (Q) at ($(A)+({atan(Df(\xC))}:{\xD})$);
+
+		\def\xP{\xD};\def\yP{\yA+Df(\xC)*(\xD-\xA)}
+		\coordinate (P) at ({\xP},{\yP});
+
+		\coordinate (midAQ) at ($0.5*(A)+0.5*(Q)$);
+		\path (midAQ);
+		\pgfgetlastxy{\xmid}{\ymid}
+
+		% functions
+		\draw[domain={\xA}:{\xD+0.5}] plot (\x,{f(\x)});
+
+		% lines
+		\draw[] (A) -- ({\xD},{\yA}) edge[dash pattern=on 3pt off 2.5pt] (D);
+		\draw[dash pattern=on 3pt off 2.5pt] (A) -- (Q);
+
+		% dots
+		\node at (D) [circle,fill,inner sep=1pt] {};
+
+		% nodes
+		\node at ({(\xA+\xD)/2+0.06},{\yA+0.3}) {$\strut\delta$};
+
+		\draw[showDistance={$\lvert\varepsilon_{11}\rvert$}, scaleFactor=\scaleA, arrowLength=0.6cm, offset=0cm, combine=false] ({\xP+0.6},{\yP}) to ({\xD+0.6},{\yD});
+
+		\node at ({\xA-0.3},{\yA+0.3}) {$\strut A$};
+		\node at ({\xD-0.5},{\yD-0.1}) {$\strut P_1$};
+		\node at ({\xP+1.3},{\yP}) {$\strut L_1$};
+
+		% labels
+		\node at ({\xmid/\scaleA}, -1.1) {\strut(c)};
+	\end{tikzpicture}
+	\hspace{0.1cm}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{0};\def\xPos{7};
+		\def\yNeg{0};\def\yPos{5};
+
+		% definitions
+		\def\r{3}
+
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{\r*(-1.5*2.2^2/4+1.5*((#1-5.6)/\r+2.2)^2/4)+1.5*2.2^2/4+1+0.5}
+		}
+		\pgfmathdeclarefunction{Df}{1}{
+			\pgfmathparse{1.5/2*((#1-5.6)/\r+2.2)}
+		}
+
+		\def\xA{5.6};\def\yA{f(\xA)};
+		\coordinate (A) at ({\xA},{\yA});
+
+		\def\xC{(2.9-\xA)*\r+\xA};\def\yC{f(\xC)};
+		\coordinate (C) at ({\xC},{\yC});
+
+		\def\xD{3.6};\def\yD{f(\xD)}
+		\coordinate (D) at ({\xD},{\yD});
+
+		\coordinate (Q) at ($(A)+({atan(Df(\xC))}:{-\xD})$);
+
+		\def\xP{\xD};\def\yP{\yA+Df(\xC)*(\xD-\xA)}
+		\coordinate (P) at ({\xP},{\yP});
+
+		\coordinate (midAQ) at ($0.5*(A)+0.5*(Q)$);
+		\path (midAQ);
+		\pgfgetlastxy{\xmid}{\ymid}
+
+		% functions
+		\draw[domain={\xA}:{\xD-0.5}] plot (\x,{f(\x)});
+
+		% lines
+		\draw[] (A) -- ({\xD},{\yA});
+		\draw[dash pattern=on 3pt off 2.5pt] (D) -- (P);
+		\draw[dash pattern=on 3pt off 2.5pt] (A) -- (Q);
+
+		% dots
+		\node at (D) [circle,fill,inner sep=1pt] {};
+
+		% nodes
+		\node at ({(\xA+\xD)/2-0.05},{\yA-0.35}) {$\delta$};
+
+		\draw[showDistance={$\lvert\varepsilon_{22}\rvert$}, scaleFactor=\scaleA, arrowLength=1.34cm, offset=0cm, combine=false] ({\xP-0.6},{\yP}) to ({\xD-0.6},{\yD});
+
+		\node at ({\xA+0.4},{\yA}) {$\strut B$};
+		\node at ({\xD+0.53},{\yD-0.12}) {$\strut P_2$};
+		\node at ({\xP-1.3},{\yP}) {$\strut L_2$};
+
+		% labels
+		\node at ({\xmid/\scaleA}, -1.1) {\strut(d)};
+	\end{tikzpicture}
+\end{separate}
+
+% f 和 f'' 同号
+\begin{separate}
+	\begin{tikzpicture}[scale=\scaleA]
+		% axis
+		\def\axisGap{0.37};
+		\def\xNeg{-2};\def\xPos{5};
+		\def\yNeg{-1};\def\yPos{4};
+
+		\draw[latex-latex] ({\xPos},0) -- (0,0) -- (0,{\yPos});
+		\draw[] ({\xNeg},0) -- (0,0) -- (0,{\yNeg});
+		\node at ({-\axisGap},{-\axisGap}) {$\strut O$};
+		\node at ({\xPos-0.15},{-\axisGap}) {$\strut x$};
+		\node at ({-\axisGap},{\yPos-0.1}) {$\strut y$};
+
+		% definitions
+		\pgfmathdeclarefunction{f}{1}{
+			\pgfmathparse{-((#1-6)/3.5)^2+3.5}
+		}
+
+		% functions
+		\draw[domain=-1.4:4.6] plot (\x,{f(\x)});
+
+		% lines
+		\node at (4.5,2.75) {$f$};
+
+		% nodes
+	\end{tikzpicture}
+\end{separate}
+\end{document}

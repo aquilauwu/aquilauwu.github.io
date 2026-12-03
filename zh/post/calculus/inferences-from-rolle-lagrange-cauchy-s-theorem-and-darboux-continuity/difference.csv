@@ -1,0 +1,5 @@
+"$\varepsilon$ 和 $\varepsilon/\delta$","$\delta \rightarrow 0^+$"
+"$\varepsilon_{11}/\delta$","$f_+^\prime(a)-N$"
+"$\varepsilon_{12}$","$f(b)-f(a)-N\cdot(b-a)$"
+"$\varepsilon_{21}$","$-\;[f(b)-f(a)-N\cdot(b-a)]$"
+"$\varepsilon_{22}/\delta$","$-\;[f_-^\prime(b)-N]$"
